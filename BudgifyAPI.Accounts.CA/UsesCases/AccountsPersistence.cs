@@ -7,6 +7,7 @@ using System.Diagnostics;
 using System.Net.NetworkInformation;
 using System.Security.Cryptography;
 using Authservice;
+using BudgifyAPI.Accounts.CA.Entities.Responses;
 using BudgifyAPI.Auth.CA.Entities.Requests;
 
 namespace BudgifyAPI.Accounts.CA.UsesCases
@@ -643,7 +644,7 @@ namespace BudgifyAPI.Accounts.CA.UsesCases
                     };
                 }
                 string query = "update public.user " +
-                   "set is_active = 'false' " +
+                   "set is_active = false " +
                    "where id_user = @IdUser";
                 var result2 = accountsContext.Database.ExecuteSqlRawAsync(query, new NpgsqlParameter("@IdUser", userId));
                 await accountsContext.SaveChangesAsync();
@@ -677,7 +678,7 @@ namespace BudgifyAPI.Accounts.CA.UsesCases
                     };
                 }
                 string query = "update public.user " +
-                   "set is_active = 'true' " +
+                   "set is_active = true " +
                    "where id_user = @IdUser";
                 var result2 = accountsContext.Database.ExecuteSqlRawAsync(query, new NpgsqlParameter("@IdUser", userId));
                 await accountsContext.SaveChangesAsync();
@@ -702,12 +703,25 @@ namespace BudgifyAPI.Accounts.CA.UsesCases
             AccountsContext accountsContext = new AccountsContext();
             try
             {
-                string query = "select * from public.user";
+                string query = "select id_user, id_user_group, password, name, email, date_of_birth, genre, is_active, is_admin, is_manager, allow_wallet_watch, is_super_admin from public.user";
                 List<User> listUsers = await accountsContext.Users.FromSqlRaw(query).ToListAsync();
                 return new CustomHttpResponse()
                 {
                     Status = 200,
-                    Data = listUsers
+                    Data = listUsers.Select(user => new UserDTO()
+                    {
+                        IdUser = user.IdUser,
+                        IdUserGroup = user.IdUserGroup,
+                        Name = user.Name,
+                        Email = user.Email,
+                        DateOfBirth = user.DateOfBirth,
+                        Genre = user.Genre,
+                        IsActive = user.IsActive,
+                        IsAdmin = user.IsAdmin,
+                        IsManager = user.IsManager,
+                        AllowWalletWatch = user.AllowWalletWatch,
+                        IsSuperAdmin = user.IsSuperAdmin,
+                    })
                 };
             }
             catch (Exception ex)
@@ -733,12 +747,25 @@ namespace BudgifyAPI.Accounts.CA.UsesCases
                         Status = 400
                     };
                 }
-                string query = "select * from public.user where id_user = @IdUSer";
+                string query = "select id_user, id_user_group, password, name, email, date_of_birth, genre, is_active, is_admin, is_manager, allow_wallet_watch, is_super_admin from public.user where id_user = @IdUSer";
                 var user = await accountsContext.Users.FromSqlRaw(query, new NpgsqlParameter("@IdUser", userId)).FirstOrDefaultAsync();
                 return new CustomHttpResponse()
                 {
                     Status = 200,
-                    Data = user
+                    Data = new UserDTO()
+                    {
+                        IdUser = user.IdUser,
+                        IdUserGroup = user.IdUserGroup,
+                        Name = user.Name,
+                        Email = user.Email,
+                        DateOfBirth = user.DateOfBirth,
+                        Genre = user.Genre,
+                        IsActive = user.IsActive,
+                        IsAdmin = user.IsAdmin,
+                        IsManager = user.IsManager,
+                        AllowWalletWatch = user.AllowWalletWatch,
+                        IsSuperAdmin = user.IsSuperAdmin,
+                    }
                 };
             }
             catch (Exception ex)

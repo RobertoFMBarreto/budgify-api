@@ -30,11 +30,11 @@ namespace BudgifyAPI.Wallets.CA.UseCases
             return await walletPersistence( userId );
         }
 
-        public static async Task<CustomHttpResponse> EditWallet(Func<WalletEntity,Guid, Task<CustomHttpResponse>> walletPersistence, EditWalletRequest req, Guid idUser)
+        public static async Task<CustomHttpResponse> EditWallet(Func<WalletEntity,Guid, Task<CustomHttpResponse>> walletPersistence, EditWalletRequest req, Guid idUser, Guid walletId )
         {
             var wallet = new WalletEntity()
             {
-                WalletId = req.WalletId,
+                WalletId = walletId,
                 WalletName = req.WalletName,
                 TotalValue = req.Value,
                 AgreementDays = req.AgreementDays,

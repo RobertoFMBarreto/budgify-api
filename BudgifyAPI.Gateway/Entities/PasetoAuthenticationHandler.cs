@@ -83,7 +83,7 @@ public class PasetoAuthenticationHandler : AuthenticationHandler<AuthenticationS
             }
             else if (path.Contains("/accounts/user"))
             {
-                allowedRoles.AddRange(["admin", "manager", "user"]);
+                allowedRoles.AddRange(["admin", "manager", "user", "superadmin"]);
             }
             else
             {

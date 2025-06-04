@@ -1,7 +1,7 @@
 ﻿FROM mcr.microsoft.com/dotnet/sdk:8.0 AS base 
 WORKDIR /app
-EXPOSE 65082
-EXPOSE 65083
+EXPOSE 6582
+EXPOSE 6583
 
 COPY . ./
 RUN dotnet restore

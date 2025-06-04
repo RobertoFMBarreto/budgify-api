@@ -11,6 +11,7 @@ using System.Security.Cryptography.X509Certificates;
 using BudgifyAPI.Transactions.Entities.Responses;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using System.Reflection.Metadata.Ecma335;
+using NpgsqlTypes;
 
 namespace BudgifyAPI.Transactions.UseCases
 {
@@ -169,8 +170,10 @@ namespace BudgifyAPI.Transactions.UseCases
             TransactionsContext transactionsContext = new TransactionsContext();
             try
             {
+                
                 IEnumerable<string> wallets = await WalletsServiceClient.GetUserWallets(uid);
                 string[] walletsArray = wallets.ToArray();
+                
                 Guid[] guids = walletsArray.Select(x => Guid.Parse(x)).ToArray();
                 var parameters = guids
                     .Select((uuid, index) => new NpgsqlParameter($"@uuid{index}", uuid))
@@ -204,166 +207,319 @@ namespace BudgifyAPI.Transactions.UseCases
             }
         }
 
-        public static async Task<CustomHttpResponse> GetTransactionSlidingWindowPersistence(int limite, int curIndex,
-            Guid userId, DateTime? firstItemDate = null)
+        // public static async Task<CustomHttpResponse> GetTransactionSlidingWindowPersistence(int limite, int curIndex,
+        //     Guid userId, DateTime? firstItemDate = null, DateTime? startDate = null, DateTime? endDate = null)
+        // {
+        //     TransactionsContext transactionsContext = new TransactionsContext();
+        //     //ver
+        //     {
+        //         try
+        //         {
+        //             IEnumerable<string> wallets = await WalletsServiceClient.GetUserWallets(userId);
+        //             string[] walletsArray = wallets.ToArray();
+        //             Guid[] guids = walletsArray.Select(x => Guid.Parse(x)).ToArray();
+        //             var parameters = guids
+        //                 .Select((uuid, index) => new NpgsqlParameter($"@uuid{index}", uuid))
+        //                 .ToList();
+        //             var parameterNames = string.Join(", ", parameters.Select(p => p.ParameterName));
+        //             parameters.AddRange([
+        //                 new NpgsqlParameter("@Limite", limite), new NpgsqlParameter("@CurIndex", curIndex)
+        //             ]);
+        //             
+        //             var whereClauses = new List<string>();
+        //             whereClauses.Add($"t.id_wallet IN ({parameterNames})");
+        //             if (firstItemDate.HasValue)
+        //                 whereClauses.Add("t.date <= @FirstItemDate");
+        //
+        //             if (startDate.HasValue && endDate.HasValue)
+        //                 whereClauses.Add("t.date BETWEEN @StartDate AND @EndDate");
+        //
+        //             if (curIndex == 0)
+        //             {
+        //                 string whereClause = string.Join(" AND ", whereClauses);
+        //                 string queryAllTransactions = "SELECT * " +
+        //                                               "FROM public.transactions as t " +
+        //                                               $"WHERE {whereClause} " +
+        //                                               "ORDER BY t.date DESC " +
+        //                                               "LIMIT @Limite OFFSET @CurIndex";
+        //
+        //
+        //                 List<Transaction> listAllTransactions = await transactionsContext.Transactions.FromSqlRaw(
+        //                     queryAllTransactions,
+        //                     parameters.ToArray()).ToListAsync();
+        //
+        //
+        //                 string queryTransactions = "SELECT * " +
+        //                                            "FROM public.transactions as t " +
+        //                                            $"WHERE {whereClause} " +
+        //                                            "ORDER BY t.date DESC " +
+        //                                            "LIMIT @Limite OFFSET @CurIndex";
+        //
+        //
+        //                 List<Transaction> listTransactions = await transactionsContext.Transactions.FromSqlRaw(
+        //                     queryTransactions,
+        //                     parameters.ToArray()).ToListAsync();
+        //                 List<TransactionGroup> transactionGroups=new List<TransactionGroup>();
+        //                 if (listAllTransactions.Count != 0)
+        //                 {
+        //                     var firsttransDate = listAllTransactions.First().Date;
+        //                     var lastTransDate = listAllTransactions.Last().Date;
+        //
+        //                     parameters.AddRange([
+        //                         new NpgsqlParameter("@IdUser", userId),
+        //                         new NpgsqlParameter("@StartDate", lastTransDate),
+        //                         new NpgsqlParameter("@EndDate", firsttransDate)
+        //                     ]);
+        //                     string queryTransactionGroup = "SELECT tg.* " +
+        //                                                    "FROM public.transaction_group as tg " +
+        //                                                    "INNER JOIN public.transactions as t  ON t.id_transaction_group = tg.id_transaction_group " +
+        //                                                    $"WHERE {whereClause} AND tg.id_user = @IdUser " +
+        //                                                    "Group BY tg.id_transaction_group " +
+        //                                                    "LIMIT @Limite OFFSET @CurIndex";
+        //
+        //
+        //                     transactionGroups.AddRange(await transactionsContext.TransactionGroups
+        //                         .FromSqlRaw(queryTransactionGroup,
+        //                             parameters.ToArray()).ToListAsync());
+        //                 }
+        //
+        //                 return new CustomHttpResponse()
+        //                 {
+        //                     Data = new TransactionsResponse()
+        //                     {
+        //                         Transactions = listTransactions,
+        //                         TransactionGroups = transactionGroups,
+        //                     },
+        //                     Status = 200
+        //                 };
+        //             }
+        //             else
+        //             {
+        //                 parameters.AddRange([
+        //                     new NpgsqlParameter("@FirstItemDate", firstItemDate)
+        //                 ]);
+        //                 string whereClause = string.Join(" AND ", whereClauses);
+        //                 string queryAllTransactions = "SELECT * " +
+        //                                               "FROM public.transactions as t " +
+        //                                               $"WHERE {whereClause}" +
+        //                                               "ORDER BY t.date DESC " +
+        //                                               "LIMIT @Limite OFFSET @CurIndex";
+        //
+        //
+        //                 List<Transaction> listAllTransactions = await transactionsContext.Transactions.FromSqlRaw(
+        //                     queryAllTransactions,
+        //                     parameters.ToArray()).ToListAsync();
+        //                 
+        //                 if (firstItemDate == null)
+        //                 {
+        //                     return new CustomHttpResponse()
+        //                     {
+        //                         Message = "Date of the first item is required for subsequent requests.",
+        //                         Status = 400
+        //                     };
+        //                 }
+        //
+        //                 string queryTransactions = "SELECT * " +
+        //                                            "FROM public.transactions as t " +
+        //                                            $"WHERE t.id_transaction_group IS NULL AND {whereClause}" +
+        //                                            "ORDER BY t.date DESC " +
+        //                                            "LIMIT @Limite OFFSET @CurIndex";
+        //
+        //
+        //                 List<Transaction> listTransactions = await transactionsContext.Transactions.FromSqlRaw(
+        //                     queryTransactions,
+        //                     parameters.ToArray()).ToListAsync();
+        //                 List<TransactionGroup> transactionGroups=new List<TransactionGroup>();
+        //                 if (listAllTransactions.Count != 0)
+        //                 {
+        //                     var firsttransDate = listAllTransactions.First().Date;
+        //                     var lastTransDate = listAllTransactions.Last().Date;
+        //
+        //                     parameters.AddRange([
+        //                         new NpgsqlParameter("@IdUser", userId),
+        //                         new NpgsqlParameter("@StartDate", lastTransDate),
+        //                         new NpgsqlParameter("@EndDate", firsttransDate)
+        //                     ]);
+        //                     string queryTransactionGroup = "SELECT tg.* " +
+        //                                                    "FROM public.transaction_group as tg " +
+        //                                                    "INNER JOIN public.transactions as t  ON t.id_transaction_group = tg.id_transaction_group " +
+        //                                                    "WHERE tg.id_user = @IdUser " +
+        //                                                    $"AND {whereClause} " +
+        //                                                    "Group BY tg.id_transaction_group " +
+        //                                                    "LIMIT @Limite OFFSET @CurIndex";
+        //                     transactionGroups.AddRange(await transactionsContext.TransactionGroups
+        //                         .FromSqlRaw(queryTransactionGroup,
+        //                             parameters.ToArray()).ToListAsync());
+        //                 }
+        //
+        //                 return new CustomHttpResponse()
+        //                 {
+        //                     Data = new TransactionsResponse()
+        //                     {
+        //                         Transactions = listTransactions,
+        //                         TransactionGroups = transactionGroups,
+        //                     },
+        //                     Status = 200
+        //                 };
+        //             }
+        //         }
+        //         catch (Exception ex)
+        //         {
+        //             Console.WriteLine(ex);
+        //             return new CustomHttpResponse()
+        //             {
+        //                 Message = ex.Message,
+        //                 Status = 500
+        //             };
+        //         }
+        //     }
+        // }
+        public static async Task<CustomHttpResponse> GetTransactionSlidingWindowPersistence(
+            Guid userId,
+            int limite, 
+            int curIndex,
+            DateTime? firstItemDate = null,
+            DateTime? startDate = null,
+            DateTime? endDate = null)
         {
-            TransactionsContext transactionsContext = new TransactionsContext();
-            //ver
+            try
             {
-                try
+                TransactionsContext transactionsContext = new TransactionsContext();
+                IEnumerable<string> wallets = await WalletsServiceClient.GetUserWallets(userId);
+                Guid[] walletGuids = wallets.Select(Guid.Parse).ToArray();
+
+                if (walletGuids.Length == 0)
                 {
-                    IEnumerable<string> wallets = await WalletsServiceClient.GetUserWallets(userId);
-                    string[] walletsArray = wallets.ToArray();
-                    Guid[] guids = walletsArray.Select(x => Guid.Parse(x)).ToArray();
-                    var parameters = guids
-                        .Select((uuid, index) => new NpgsqlParameter($"@uuid{index}", uuid))
-                        .ToList();
-                    var parameterNames = string.Join(", ", parameters.Select(p => p.ParameterName));
-                    parameters.AddRange([
-                        new NpgsqlParameter("@Limite", limite), new NpgsqlParameter("@CurIndex", curIndex)
-                    ]);
-
-                    if (curIndex == 0)
-                    {
-                        string queryAllTransactions = "SELECT * " +
-                                                      "FROM public.transactions as t " +
-                                                      $"WHERE id_wallet IN ({parameterNames}) " +
-                                                      "ORDER BY t.date DESC " +
-                                                      "LIMIT @Limite OFFSET @CurIndex";
-
-
-                        List<Transaction> listAllTransactions = await transactionsContext.Transactions.FromSqlRaw(
-                            queryAllTransactions,
-                            parameters.ToArray()).ToListAsync();
-
-
-                        string queryTransactions = "SELECT * " +
-                                                   "FROM public.transactions as t " +
-                                                   "WHERE t.id_transaction_group IS NULL " +
-                                                   $"AND id_wallet IN ({parameterNames}) " +
-                                                   "ORDER BY t.date DESC " +
-                                                   "LIMIT @Limite OFFSET @CurIndex";
-
-
-                        List<Transaction> listTransactions = await transactionsContext.Transactions.FromSqlRaw(
-                            queryTransactions,
-                            parameters.ToArray()).ToListAsync();
-                        List<TransactionGroup> transactionGroups=new List<TransactionGroup>();
-                        if (listAllTransactions.Count != 0)
-                        {
-                            var firsttransDate = listAllTransactions.First().Date;
-                            var lastTransDate = listAllTransactions.Last().Date;
-
-                            parameters.AddRange([
-                                new NpgsqlParameter("@IdUser", userId),
-                                new NpgsqlParameter("@StartDate", lastTransDate),
-                                new NpgsqlParameter("@EndDate", firsttransDate)
-                            ]);
-                            string queryTransactionGroup = "SELECT tg.* " +
-                                                           "FROM public.transaction_group as tg " +
-                                                           "INNER JOIN public.transactions as t  ON t.id_transaction_group = tg.id_transaction_group " +
-                                                           "WHERE tg.id_user = @IdUser " +
-                                                           $"AND t.date BETWEEN @StartDate AND @EndDate " +
-                                                           "Group BY tg.id_transaction_group " +
-                                                           "LIMIT @Limite OFFSET @CurIndex";
-
-
-                            transactionGroups.AddRange(await transactionsContext.TransactionGroups
-                                .FromSqlRaw(queryTransactionGroup,
-                                    parameters.ToArray()).ToListAsync());
-                        }
-
-                        return new CustomHttpResponse()
-                        {
-                            Data = new TransactionsResponse()
-                            {
-                                Transactions = listTransactions,
-                                TransactionGroups = transactionGroups,
-                            },
-                            Status = 200
-                        };
-                    }
-                    else
-                    {
-                        parameters.AddRange([
-                            new NpgsqlParameter("@FirstItemDate", firstItemDate)
-                        ]);
-                        string queryAllTransactions = "SELECT * " +
-                                                      "FROM public.transactions as t " +
-                                                      $"WHERE id_wallet IN ({parameterNames}) AND t.date <= @FirstItemDate" +
-                                                      "ORDER BY t.date DESC " +
-                                                      "LIMIT @Limite OFFSET @CurIndex";
-
-
-                        List<Transaction> listAllTransactions = await transactionsContext.Transactions.FromSqlRaw(
-                            queryAllTransactions,
-                            parameters.ToArray()).ToListAsync();
-                        
-                        if (firstItemDate == null)
-                        {
-                            return new CustomHttpResponse()
-                            {
-                                Message = "Date of the first item is required for subsequent requests.",
-                                Status = 400
-                            };
-                        }
-
-                        string queryTransactions = "SELECT * " +
-                                                   "FROM public.transactions as t " +
-                                                   "WHERE t.id_transaction_group IS NULL AND t.date <= @FirstItemDate " +
-                                                   "AND t.id_wallet IN ({parameterNames}) " +
-                                                   "ORDER BY t.date DESC " +
-                                                   "LIMIT @Limite OFFSET @CurIndex";
-
-
-                        List<Transaction> listTransactions = await transactionsContext.Transactions.FromSqlRaw(
-                            queryTransactions,
-                            parameters.ToArray()).ToListAsync();
-                        List<TransactionGroup> transactionGroups=new List<TransactionGroup>();
-                        if (listAllTransactions.Count != 0)
-                        {
-                            var firsttransDate = listAllTransactions.First().Date;
-                            var lastTransDate = listAllTransactions.Last().Date;
-
-                            parameters.AddRange([
-                                new NpgsqlParameter("@IdUser", userId),
-                                new NpgsqlParameter("@StartDate", lastTransDate),
-                                new NpgsqlParameter("@EndDate", firsttransDate)
-                            ]);
-                            string queryTransactionGroup = "SELECT tg.* " +
-                                                           "FROM public.transaction_group as tg " +
-                                                           "INNER JOIN public.transactions as t  ON t.id_transaction_group = tg.id_transaction_group " +
-                                                           "WHERE t.date <= @FirstItemDate AND tg.id_user = @IdUser " +
-                                                           $"AND t.date BETWEEN @StartDate AND @EndDate " +
-                                                           "Group BY tg.id_transaction_group " +
-                                                           "LIMIT @Limite OFFSET @CurIndex";
-                            transactionGroups.AddRange(await transactionsContext.TransactionGroups
-                                .FromSqlRaw(queryTransactionGroup,
-                                    parameters.ToArray()).ToListAsync());
-                        }
-
-                        return new CustomHttpResponse()
-                        {
-                            Data = new TransactionsResponse()
-                            {
-                                Transactions = listTransactions,
-                                TransactionGroups = transactionGroups,
-                            },
-                            Status = 200
-                        };
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine(ex);
                     return new CustomHttpResponse()
                     {
-                        Message = ex.Message,
-                        Status = 500
+
+                        Status = 200,
+                        Data = new List<Transaction>()
                     };
                 }
+                
+                var parameters = walletGuids
+                    .Select((guid, i) => new NpgsqlParameter($"@uuid{i}", guid))
+                    .ToList();
+                
+                
+
+                string walletList = string.Join(",", walletGuids.Select(g => $"'{g}'"));
+                string walletCondition = $"t.id_wallet IN ({walletList})";
+                var whereClauses = new List<string>
+                {
+                    walletCondition
+                };
+
+                if (firstItemDate.HasValue)
+                {
+                    whereClauses.Add("t.date <= @FirstItemDate");
+                    parameters.Add(new NpgsqlParameter("@FirstItemDate", firstItemDate.GetValueOrDefault()));
+                }
+
+                if (startDate.HasValue && endDate.HasValue)
+                {
+                    whereClauses.Add("t.date BETWEEN @StartDate AND @EndDate");
+                    parameters.Add(new NpgsqlParameter("@StartDate", startDate.GetValueOrDefault()));
+                    parameters.Add(new NpgsqlParameter("@EndDate", endDate.GetValueOrDefault()));
+                }else 
+
+                if (startDate.HasValue && !endDate.HasValue)
+                {
+                    whereClauses.Add("t.date > @StartDate ");
+                    parameters.Add(new NpgsqlParameter("@StartDate", startDate.GetValueOrDefault()));
+                }else
+                
+                if (!startDate.HasValue && endDate.HasValue)
+                {
+                    whereClauses.Add("t.date < @EndDate ");
+                    parameters.Add(new NpgsqlParameter("@EndDate", startDate.GetValueOrDefault()));
+                }
+                
+                parameters.AddRange([
+                    new NpgsqlParameter("@Limite", limite),
+                    new NpgsqlParameter("@CurIndex", curIndex)
+                ]);
+                
+                foreach (var p in parameters)
+                    Console.WriteLine($"{p.ParameterName} = {p.Value}");
+
+                string whereClause = string.Join(" AND ", whereClauses);
+
+                // Se curIndex != 0, então firstItemDate é obrigatório
+                if (curIndex != 0 && firstItemDate == null)
+                {
+                    return new CustomHttpResponse()
+                    {
+                        Message = "Date of the first item is required for subsequent requests.",
+                        Status = 400
+                    };
+                }
+
+                string transactionFilter = curIndex == 0
+                    ? whereClause
+                    : $"t.id_transaction_group IS NULL AND {whereClause}";
+
+                // Obter transações
+                string queryTransactions = $@"
+                    SELECT * 
+                    FROM public.transactions AS t
+                    WHERE {transactionFilter}
+                    ORDER BY t.date DESC
+                    LIMIT @Limite OFFSET @CurIndex";
+                Console.WriteLine(queryTransactions);
+                var transactions = await transactionsContext.Transactions
+                    .FromSqlRaw(queryTransactions, parameters.ToArray())
+                    .ToListAsync();
+
+                // Se houver transações, obter transações agrupadas
+                List<TransactionGroup> transactionGroups = new();
+                if (transactions.Count > 0)
+                {
+                    var firstDate = transactions.First().Date;
+                    var lastDate = transactions.Last().Date;
+
+                    parameters.AddRange([
+                        new NpgsqlParameter("@IdUser", userId),
+                        new NpgsqlParameter("@GroupStartDate", lastDate),
+                        new NpgsqlParameter("@GroupEndDate", firstDate)
+                    ]);
+
+                    string queryTransactionGroups = $@"
+                        SELECT tg.*
+                        FROM public.transaction_group AS tg
+                        INNER JOIN public.transactions AS t ON t.id_transaction_group = tg.id_transaction_group
+                        WHERE tg.id_user = @IdUser AND {whereClause}
+                        GROUP BY tg.id_transaction_group
+                        LIMIT @Limite OFFSET @CurIndex";
+                    
+                    Console.WriteLine(queryTransactionGroups);
+                    transactionGroups = await transactionsContext.TransactionGroups
+                        .FromSqlRaw(queryTransactionGroups, parameters.ToArray())
+                        .ToListAsync();
+                }
+
+                return new CustomHttpResponse()
+                {
+                    Data = new TransactionsResponse()
+                    {
+                        Transactions = transactions,
+                        TransactionGroups = transactionGroups
+                    },
+                    Status = 200
+                };
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex);
+                return new CustomHttpResponse()
+                {
+                    Message = ex.Message,
+                    Status = 500
+                };
             }
         }
+
 
         public static async Task<CustomHttpResponse> GetTransactionNoSlidingWindowPersistence(DateTime startDate,
             DateTime endDate, Guid userId)

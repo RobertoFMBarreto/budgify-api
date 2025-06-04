@@ -61,6 +61,7 @@ public static class WalletRoute
             }
         });
         app.MapGet($"{baseRoute}/", async (HttpRequest req) =>
+        
         {
             try
             {
@@ -81,7 +82,7 @@ public static class WalletRoute
                 throw;
             }
         });
-        app.MapPut($"{baseRoute}/", async (HttpRequest req, [FromBody] EditWalletRequest body) =>
+        app.MapPut($"{baseRoute}/{{walletId}}", async (HttpRequest req,Guid walletId, [FromBody] EditWalletRequest body) =>
         {
             try
             {
@@ -94,7 +95,7 @@ public static class WalletRoute
 
                 var uid = CustomEncryptor.DecryptString(
                     Encoding.UTF8.GetString(Convert.FromBase64String(receivedUid)));
-                return await WalletInteractorEf.EditWallet(WalletPersistence.EditWallet, body, Guid.Parse(uid));
+                return await WalletInteractorEf.EditWallet(WalletPersistence.EditWallet, body, Guid.Parse(uid), walletId);
             }
             catch (Exception e)
             {

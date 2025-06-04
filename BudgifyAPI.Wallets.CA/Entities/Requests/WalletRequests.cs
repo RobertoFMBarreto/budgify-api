@@ -19,7 +19,6 @@ namespace BudgifyAPI.Wallets.CA.Entities.Requests
 
     public class EditWalletRequest
     {
-        public Guid WalletId { get; set; }
         public string WalletName { get; set; }
         public float Value { get; set; }
         

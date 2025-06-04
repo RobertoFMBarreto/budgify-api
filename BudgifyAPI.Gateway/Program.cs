@@ -21,10 +21,20 @@ builder.Configuration.AddJsonFile("ocelot.json", optional: false, reloadOnChange
 builder.Services.AddOcelot(builder.Configuration).AddDelegatingHandler<AddUserInfoHeaderHandler>().AddDelegatingHandler<AddHostHeaderHandler>();
 builder.WebHost.ConfigureKestrel(options =>
 {
-    options.Listen(IPAddress.Any,65080, o=>o.Protocols=HttpProtocols.Http1);
-    options.Listen(IPAddress.Any,65081, o => { 
+    options.Listen(IPAddress.Any,6580, o=>o.Protocols=HttpProtocols.Http1);
+    options.Listen(IPAddress.Any,6581, o => { 
         o.Protocols = HttpProtocols.Http2;
         o.UseHttps("/app/certs/shared.pfx", "budgify");
+    });
+});
+
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+    {
+        policy.AllowAnyOrigin()
+            .AllowAnyHeader()
+            .AllowAnyMethod();
     });
 });
 
@@ -33,6 +43,8 @@ builder.Services.AddAuthentication("Paseto")
     .AddScheme<AuthenticationSchemeOptions,PasetoAuthenticationHandler>("Paseto", null);
 
 var app = builder.Build();
+
+app.UseCors();
 
 await app.UseOcelot();
 

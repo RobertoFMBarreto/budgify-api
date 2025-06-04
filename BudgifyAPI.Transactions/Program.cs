@@ -15,10 +15,20 @@ builder.Services.Configure<Microsoft.AspNetCore.Http.Json.JsonOptions>(options =
 
 builder.WebHost.ConfigureKestrel(options =>
 {
-    options.Listen(IPAddress.Any,65086, o=>o.Protocols=HttpProtocols.Http1);
-    options.Listen(IPAddress.Any,65087, o => { 
+    options.Listen(IPAddress.Any,6586, o=>o.Protocols=HttpProtocols.Http1);
+    options.Listen(IPAddress.Any,6587, o => { 
         o.Protocols = HttpProtocols.Http2;
         o.UseHttps("/app/certs/shared.pfx", "budgify");
+    });
+});
+
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+    {
+        policy.AllowAnyOrigin()
+            .AllowAnyHeader()
+            .AllowAnyMethod();
     });
 });
 
@@ -31,5 +41,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+
+app.UseCors();
 
 app.Run();

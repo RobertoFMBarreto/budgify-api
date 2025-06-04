@@ -252,7 +252,7 @@ namespace BudgifyAPI.Accounts.CA.Controllers
                     throw;
                 }
             });
-            application.MapPost($"{baseRoute}/new-password",[AllowAnonymous] async ([FromBody]NewPasswordRequest body)=>
+            application.MapPut($"{baseRoute}/new-password",[AllowAnonymous] async ([FromBody]NewPasswordRequest body)=>
             {
                 try
                 {
@@ -314,7 +314,7 @@ namespace BudgifyAPI.Accounts.CA.Controllers
                     throw;
                 }
             });
-            application.MapPut($"{baseRoute}/superadmin/user/{{userId}}", async (HttpRequest req,Guid userId) =>
+            application.MapPatch($"{baseRoute}/superadmin/user/{{userId}}", async (HttpRequest req,Guid userId) =>
             {
                 try
                 {
@@ -367,6 +367,30 @@ namespace BudgifyAPI.Accounts.CA.Controllers
                     }
                     var uid = CustomEncryptor.DecryptString(System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(receivedUid)));
                     CustomHttpResponse resp = await AccountsInteractorEf.GetUserById(AccountsPersistence.GetUserByIdPersistence, idUser);
+                    return resp;
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine(ex);
+                    throw;
+                }
+            });
+            application.MapGet($"{baseRoute}/user", async (HttpRequest req) =>
+            {
+                try
+                {
+                    var receivedUid  =req.Headers["X-User-Id"];
+                    if (string.IsNullOrEmpty(receivedUid))
+                    {
+                        return new CustomHttpResponse()
+                        {
+                            Status = 400,
+                            Message = "Missing token",
+                        };
+                
+                    }
+                    var uid = CustomEncryptor.DecryptString(System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(receivedUid)));
+                    CustomHttpResponse resp = await AccountsInteractorEf.GetUserById(AccountsPersistence.GetUserByIdPersistence, Guid.Parse(uid));
                     return resp;
                 }
                 catch (Exception ex)

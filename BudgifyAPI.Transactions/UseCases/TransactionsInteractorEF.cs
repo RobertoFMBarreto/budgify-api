@@ -20,16 +20,17 @@ namespace BudgifyAPI.Transactions.UseCases
         }
 
         public static async Task<CustomHttpResponse> GetTransactions(
-            Func<Guid, Task<CustomHttpResponse>> getTransactionsPersistence, Guid uid)
+            Func<Guid, int?, int?, DateTime?, DateTime?, DateTime?, Task<CustomHttpResponse>> getTransactionsPersistence, Guid uid, int? limite, int? curIndex, DateTime? date, DateTime? startDate, DateTime? endDate)
         {
-            return await getTransactionsPersistence(uid);
+            return await getTransactionsPersistence(uid, limite, curIndex, date, startDate, endDate);
         }
 
         public static async Task<CustomHttpResponse> GetTransactionSlidingWindow(
-            Func<int, int, Guid, DateTime?, Task<CustomHttpResponse>> getTransactionSlidingWindowPersistence,
-            int limite, int curIndex, DateTime? date, Guid userId)
+            Func<Guid,int, int, DateTime?, DateTime?, DateTime?,  Task<CustomHttpResponse>> getTransactionSlidingWindowPersistence,
+            int limite, int curIndex, DateTime? date, DateTime? startDate,DateTime? endDate, Guid userId)
         {
-            return await getTransactionSlidingWindowPersistence(limite, curIndex, userId, date);
+
+            return await getTransactionSlidingWindowPersistence(userId,limite, curIndex, date, startDate,endDate );
         }
 
         public static async Task<CustomHttpResponse> GetTransactionNoSlidingWindow(

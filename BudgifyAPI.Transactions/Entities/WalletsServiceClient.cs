@@ -28,7 +28,7 @@ public static class WalletsServiceClient
         
         HttpClient httpClient = new()
         {
-            BaseAddress = new Uri($"http://budgify-wallets:65088"),
+            BaseAddress = new Uri($"http://budgify-wallets:6588"),
         };
         httpClient.DefaultRequestHeaders.Add("X-User-Id",Convert.ToBase64String(Encoding.UTF8.GetBytes(CustomEncryptor.EncryptString(uid.ToString()))));
         

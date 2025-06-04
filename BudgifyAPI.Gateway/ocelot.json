@@ -1,13 +1,13 @@
 {
   "GlobalConfiguration": {
-    "BaseUrl": "http://0.0.0.0:65080"
+    "BaseUrl": "http://0.0.0.0:6580"
   },
   "Routes": [
     {
       "UpstreamPathTemplate": "/gateway/authentication/{everything}",
       "UpstreamHttpMethod": [ "POST" ],
       "RateLimitOptions": {
-        "EnableRateLimiting": true,
+        "EnableRateLimiting": false,
         "Period": "15s",
         "PeriodTimespan": 1,
         "Limit": 1
@@ -18,7 +18,7 @@
       "DownstreamHostAndPorts": [
         {
           "Host": "budgify-auth",
-          "Port": 65082
+          "Port": 6582
         }
       ]
     },
@@ -30,7 +30,7 @@
         "AllowedScopes": []
       },
       "RateLimitOptions": {
-        "EnableRateLimiting": true,
+        "EnableRateLimiting": false,
         "Period": "15s",
         "PeriodTimespan": 1,
         "Limit": 1
@@ -41,7 +41,7 @@
       "DownstreamHostAndPorts": [
         {
           "Host": "budgify-auth",
-          "Port": 65082
+          "Port": 6582
         }
       ]
     },
@@ -53,7 +53,7 @@
         "AllowedScopes": []
       },
       "RateLimitOptions": {
-        "EnableRateLimiting": true,
+        "EnableRateLimiting": false,
         "Period": "15s",
         "PeriodTimespan": 1,
         "Limit": 1
@@ -64,19 +64,19 @@
       "DownstreamHostAndPorts": [
         {
           "Host": "budgify-wallets",
-          "Port": 65088
+          "Port": 6588
         }
       ]
     },
     {
       "UpstreamPathTemplate": "/gateway/accounts/{everything}",
-      "UpstreamHttpMethod": ["GET","POST","PUT","DELETE" ],
-      "AuthenticationOptions": {
+      "UpstreamHttpMethod": ["GET","POST","PUT","DELETE","PATCH" ],
+      "AuthenticationOptions": { 
         "AuthenticationProviderKey": "Paseto",
         "AllowedScopes": []
       },
       "RateLimitOptions": {
-        "EnableRateLimiting": true,
+        "EnableRateLimiting": false,
         "Period": "15s",
         "PeriodTimespan": 1,
         "Limit": 1
@@ -87,7 +87,7 @@
       "DownstreamHostAndPorts": [
         {
           "Host": "budgify-accounts",
-          "Port": 65084
+          "Port": 6584
         }
       ]
     },
@@ -99,7 +99,7 @@
         "AllowedScopes": []
       },
       "RateLimitOptions": {
-        "EnableRateLimiting": true,
+        "EnableRateLimiting": false,
         "Period": "15s",
         "PeriodTimespan": 1,
         "Limit": 1
@@ -110,7 +110,7 @@
       "DownstreamHostAndPorts": [
         {
           "Host": "budgify-transactions",
-          "Port": 65086
+          "Port": 6586
         }
       ]
     }

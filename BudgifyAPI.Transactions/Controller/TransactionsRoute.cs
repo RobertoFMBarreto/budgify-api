@@ -40,10 +40,11 @@ namespace BudgifyAPI.Transactions.Controller
                     throw;
                 }
             });
-            application.MapGet($"{baseRoute}/", async (HttpRequest req) =>
+            application.MapGet($"{baseRoute}/", async (HttpRequest req, int? limite, int? curindex, DateTime? date, DateTime? startDate, DateTime? endDate) =>
             {
                 try
                 {
+
                     var receivedUid = req.Headers["X-User-Id"];
                     if (string.IsNullOrEmpty(receivedUid))
                     {
@@ -53,13 +54,14 @@ namespace BudgifyAPI.Transactions.Controller
                             Message = "Bad Request",
                         };
                     }
-
+                   
                     var uid = CustomEncryptor.DecryptString(
                         Encoding.UTF8.GetString(Convert.FromBase64String(receivedUid)));
-                    CustomHttpResponse resp =
-                        await TransactionsInteractorEf.GetTransactions(
-                            TransactionsPersistence.GetTransactionsIntervalPersistence, Guid.Parse(uid));
+                    CustomHttpResponse resp = await TransactionsInteractorEf.GetTransactionSlidingWindow(
+                        TransactionsPersistence.GetTransactionSlidingWindowPersistence,
+                        limite ?? 20, curindex ?? 0,date, startDate,endDate,Guid.Parse(uid));
                     return resp;
+                   
                 }
                 catch (Exception ex)
                 {
@@ -67,38 +69,9 @@ namespace BudgifyAPI.Transactions.Controller
                     throw;
                 }
             });
-            application.MapPost($"{baseRoute}/{{limite}}/{{curindex}}",
-                async (HttpRequest req, int limite, int curindex, [FromBody] DateRequest date) =>
-                {
-                    
-                    try
-                    {
-                        var receivedUid = req.Headers["X-User-Id"];
-                        if (string.IsNullOrEmpty(receivedUid))
-                        {
-                            return new CustomHttpResponse()
-                            {
-                                Status = 400,
-                                Message = "Bad Request",
-                            };
-                        }
-
-                        var uid = CustomEncryptor.DecryptString(
-                            Encoding.UTF8.GetString(Convert.FromBase64String(receivedUid)));
-                        CustomHttpResponse resp = await TransactionsInteractorEf.GetTransactionSlidingWindow(
-                            TransactionsPersistence.GetTransactionSlidingWindowPersistence, limite, curindex, date.Date,
-                            Guid.Parse(uid));
-                        return resp;
-                    }
-                    catch (Exception ex)
-                    {
-                        Console.WriteLine(ex.Message);
-                        throw;
-                    }
-                });
+            
             application.MapPost($"{baseRoute}/range", async (HttpRequest req, [FromBody] DateIntervalRequest dates) =>
             {
-                //!TODO: Mudar para post para receber o range
                 try
                 {
                     var receivedUid = req.Headers["X-User-Id"];

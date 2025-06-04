@@ -12,13 +12,22 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddGrpc();
 builder.WebHost.ConfigureKestrel(options =>
 {
-    options.Listen(IPAddress.Any,65084, o=>o.Protocols=HttpProtocols.Http1);
-    options.Listen(IPAddress.Any,65085, o => { 
+    options.Listen(IPAddress.Any,6584, o=>o.Protocols=HttpProtocols.Http1);
+    options.Listen(IPAddress.Any,6585, o => { 
         o.Protocols = HttpProtocols.Http2;
         o.UseHttps("/app/certs/shared.pfx", "budgify");
     });
 });
 
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+    {
+        policy.AllowAnyOrigin()
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
 
 var app = builder.Build();
 
@@ -31,5 +40,6 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseCors();
 
 app.Run();

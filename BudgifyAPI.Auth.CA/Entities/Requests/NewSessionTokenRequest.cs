@@ -6,6 +6,6 @@ public class NewSessionTokenRequest
 
     public bool Validate()
     {
-        return string.IsNullOrWhiteSpace(RefreshToken);
+        return !string.IsNullOrWhiteSpace(RefreshToken);
     }
 }
